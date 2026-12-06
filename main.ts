@@ -6,4 +6,11 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
-writeFileSync(join(outDir, "entry.txt"), "🪂\n", "utf8");
+const entry = "🪂\n";
+
+// Gate self-check: exactly one emoji grapheme, within the 280-char cap.
+const graphemes = [...new Intl.Segmenter("en", { granularity: "grapheme" }).segment(entry.trim())];
+if (graphemes.length !== 1) throw new Error(`expected exactly one emoji, got ${graphemes.length}`);
+if ([...entry].length > 280) throw new Error("entry over 280 characters");
+
+writeFileSync(join(outDir, "entry.txt"), entry, "utf8");
